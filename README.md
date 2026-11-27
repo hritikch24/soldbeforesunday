@@ -1,58 +1,36 @@
-# Sold Before Sunday — UK property introductions
+# Sold Before Sunday
 
-Next.js 16 and Tailwind 4. UK-only enquiries covering England, Scotland, Wales and Northern Ireland, including rural areas and UK islands. Buyer availability is checked per property; coverage does not guarantee a buyer or an offer.
+Weekly $750 landing-page sprints at https://www.soldbeforesunday.com.
+KraftAI remains the broader-project brand. This repository replaces the former property-introduction website; the prior tracked source is preserved on archive/property-site-2026-11-28 and in Git history. No customer database rows were removed or migrated.
 
-The canonical UK homepage is `/`. `/uk` permanently redirects there. Existing UK city and regional URLs are retained; `/uk/situations/stopping-foreclosure` redirects to `/uk/situations/repossession`. Retired US, Canadian and Australian URLs return 404 and are excluded from the sitemap.
+## Experience
 
-## Coverage and SEO
+- Server-rendered sales page with a procedural Canvas sculpture, three directions, reduced-motion support and offscreen/background pauses.
+- Separate original fictional hospitality and product demos at /demos/sora and /demos/form. Their downloads are browser-local. No reservations, orders or charges occur.
+- Actual weekly Sunday 23:59 UTC intake, shared between /api/intake and /api/brief. Later briefs receive the following intake; refreshing does not reset the cut-off.
+- A brief is an enquiry. Scope, capacity, content, payment terms and delivery date must be agreed before payment. No automated checkout, revenue or customer-result claims.
+- Broader work links to kraftai.in.
 
-- Four nation hubs, all nine English regional guides and 19 city pages, with specific local property considerations and internal links.
-- Six UK situation guides, three seller articles, FAQ and UK glossary.
-- Self-canonical public pages, unique titles/descriptions, `en-GB`, Open Graph previews and Organization/Service/Breadcrumb/Article structured data. No fabricated reviews or local office addresses.
-- `/sitemap.xml` contains 50 canonical public URLs. `/robots.txt` excludes API, administration, metrics and confirmation paths.
-- Phone and WhatsApp: **+44 7780 443069**, managed centrally in `lib/config.ts`.
+## Brief delivery
 
-## Enquiry flow
+/api/brief validates bounded inputs, same-origin submissions, permission and a honeypot. It stores type launch-brief in the existing Lead table and attempts a private Telegram notification. It returns a receipt only if at least one path succeeds. Retry IDs avoid duplicate database records and repeat notifications for already stored briefs. Request text remains in the form on failure. Current-page UTM source/medium/campaign/content are included with the brief.
 
-The four-step form and popup require a UK property postcode and explicit permission for us to contact the seller. Crown Dependencies are excluded; overseas owners can still enquire about UK properties. Proposed buyers must be identified and permission confirmed before sharing details; this is a manual operational step, not automated buyer dispatch.
+Existing /admin and /metrics remain, with launch-brief filtering. Historical property records stay in the database. /api/lead returns 410, and retired property pages return 404. Sitemap, metadata and share image now describe the sprint service.
 
-`POST /api/lead` validates the request, records permission and policy version, and attempts database storage plus a private Telegram notification. If neither delivery path works it returns 503; the form shows an error instead of a false success. Optional Groq scoring receives only limited property categories, excluding names, contact details, street addresses and free-text messages.
+Runtime configuration: DATABASE_URL, or TELEGRAM_BOT_TOKEN plus TELEGRAM_CHAT_ID, must work for enquiries. Administration requires a server-only ADMIN_KEY. Routes fail closed when unset; the formerly embedded public-source key was removed. Set a new random key of at least 32 characters in the hosting environment before using /admin or /metrics. GROQ_API_KEY is no longer used. Optional NEXT_PUBLIC_GA_ID, NEXT_PUBLIC_GOOGLE_ADS_ID and NEXT_PUBLIC_ADS_LEAD_LABEL tags wait for consent. The former hardcoded property advertising ID is no longer enabled by default. New-purpose consent uses v2.
 
-Optional first-party tracking and Google tags remain off until accepted. Visitors can reject them or reopen Cookie settings in the footer/privacy policy.
+## Development and checks
 
-## Runtime configuration
-
-- `DATABASE_URL`: PostgreSQL connection for Prisma.
-- `GROQ_API_KEY`: optional enquiry prioritisation.
-- `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`: optional private delivery notifications.
-- `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_GOOGLE_ADS_ID`, `NEXT_PUBLIC_ADS_LEAD_LABEL`, `NEXT_PUBLIC_GSC_VERIFICATION`: optional analytics, advertising and Search Console settings.
-
-At least one of database or Telegram delivery must work to accept enquiries. Review the existing administrative authentication configuration before production use. Apply the existing Prisma schema to the configured database through the established deployment process.
-
-## Validation
-
-```sh
+npm run dev
 npm run build
-node --test tests/uk-lead.test.mjs
-```
+node --test tests/launch-sprint.test.mjs tests/tracking-consent.test.mjs
 
-The postcode tests require Node.js 22.18+ (native TypeScript support). For the HTTP/SEO check, run the production server in an isolated environment with database, Telegram and Groq credentials disabled, then:
+Node 22.18+ is needed for direct TypeScript test imports. Browser QA covers desktop/mobile layouts, receipt failure/retry, UTM capture, downloads, clipboard, modal focus, demo selections and audio start/stop. Use dummy contacts and disable delivery credentials for local submission tests. Test production with owner-controlled data only; a synthetic QA brief is not a commercial lead.
 
-```sh
-CHECK_DELIVERY_FAILURE=1 node scripts/check-uk-site.mjs http://localhost:3100
-```
+## Deployment
 
-The delivery-failure check deliberately submits a local QA enquiry. Do not enable it against a live service. All other checks validate public pages, redirects and rejected enquiries.
+The existing GitHub main branch is connected to the Vercel project swifthomeoffers. Verify the GitHub deployment and public domain after pushing. The optional Sunday Studio concept under demos/ is a separate Site, not the production application. The root deployment needs the Next.js server because briefs and intake assignment are server-backed.
 
-## Operating the UK service
+## Marketing
 
-Online property introduction businesses can operate in the UK, but actively introducing buyers and sellers can fall within estate agency work. A “connection service” label does not create an exemption. Confirm the exact model and applicable requirements with a UK adviser before operating regulated activities:
-
-- [HMRC: estate agency business supervision](https://www.gov.uk/guidance/registration-guide-for-estate-agency-businesses)
-- [HMRC: introducing businesses and property portals](https://www.gov.uk/hmrc-internal-manuals/economic-crime-supervision-handbook/ecsh53050)
-- [GOV.UK: property redress schemes](https://www.gov.uk/redress-scheme-estate-agencies)
-- [ICO: collecting information and generating leads](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/direct-marketing-guidance/collect-information-and-generate-leads/)
-
-Legal operator name/address and any registration or redress details were deferred at the owner's request. No membership or registration is claimed on the site. The owner still needs to supply applicable business disclosures, confirm AML/redress and data protection obligations, provider agreements/transfer safeguards, record retention and the buyer introduction/fee process. Website wording is not regulatory clearance.
-
-For indexing, configure Search Console verification, verify the production domain and submit `/sitemap.xml`. Search rankings and indexing cannot be guaranteed.
+Positioning: .agents/product-marketing.md. Marketing operations live in ../marketing. The cut-off is real intake assignment, not an expiring discount or a guaranteed slot. Start with a demo interaction in reels and link to the corresponding page. Measure received briefs, agreed scopes and collected invoices separately from visits, taps and downloads.

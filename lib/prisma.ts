@@ -36,7 +36,7 @@ export interface EventRecord {
 }
 
 interface LeadDelegate {
-  create(args: { data: Partial<Omit<LeadRecord, 'id' | 'createdAt'>> }): Promise<LeadRecord>;
+  create(args: { data: Partial<Omit<LeadRecord, 'createdAt'>> }): Promise<LeadRecord>;
   findMany(args?: { where?: Record<string, unknown>; orderBy?: { createdAt: 'desc' | 'asc' }; take?: number }): Promise<LeadRecord[]>;
   update(args: { where: { id: string }; data: { status: string } }): Promise<LeadRecord>;
   count(args?: { where?: Record<string, unknown> }): Promise<number>;

@@ -3,6 +3,7 @@ import prisma from '@/lib/prisma';
 import { ADMIN_KEY } from '@/lib/config';
 
 function isAuthorized(request: NextRequest): boolean {
+  if (!ADMIN_KEY) return false;
   const authHeader = request.headers.get('authorization');
   if (authHeader) {
     const [scheme, token] = authHeader.split(' ');
@@ -44,13 +45,13 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       q<{ label: string; n: bigint }>(`SELECT COALESCE("ip",'unknown') AS label, COUNT(*)::bigint AS n FROM "Event" WHERE "type"='pageview' AND "createdAt" >= $1 GROUP BY 1 ORDER BY n DESC LIMIT 20`),
       q<{ label: string; n: bigint }>(`SELECT "utmSource" AS label, COUNT(*)::bigint AS n FROM "Event" WHERE "type"='pageview' AND "createdAt" >= $1 AND "utmSource" IS NOT NULL GROUP BY 1 ORDER BY n DESC LIMIT 10`),
       q<{ date: string; n: bigint }>(`SELECT ${bucket} AS date, COUNT(*)::bigint AS n FROM "Event" WHERE "type"='pageview' AND "createdAt" >= $1 GROUP BY 1 ORDER BY 1 ASC`),
-      q<{ n: bigint }>(`SELECT COUNT(*)::bigint AS n FROM "Lead" WHERE "createdAt" >= $1`),
-      q<{ label: string; n: bigint }>(`SELECT "status" AS label, COUNT(*)::bigint AS n FROM "Lead" WHERE "createdAt" >= $1 GROUP BY 1 ORDER BY n DESC`),
-      q<{ label: string; n: bigint }>(`SELECT COALESCE("country",'—') AS label, COUNT(*)::bigint AS n FROM "Lead" WHERE "createdAt" >= $1 GROUP BY 1 ORDER BY n DESC LIMIT 10`),
-      q<{ label: string; n: bigint }>(`SELECT COALESCE("city",'—') AS label, COUNT(*)::bigint AS n FROM "Lead" WHERE "createdAt" >= $1 GROUP BY 1 ORDER BY n DESC LIMIT 15`),
-      q<{ label: string; n: bigint }>(`SELECT COALESCE(NULLIF("details"::json->>'reason',''),'—') AS label, COUNT(*)::bigint AS n FROM "Lead" WHERE "createdAt" >= $1 GROUP BY 1 ORDER BY n DESC LIMIT 10`),
-      q<{ date: string; n: bigint }>(`SELECT ${bucket} AS date, COUNT(*)::bigint AS n FROM "Lead" WHERE "createdAt" >= $1 GROUP BY 1 ORDER BY 1 ASC`),
-      prisma.lead.findMany({ where: { createdAt: { gte: since } }, orderBy: { createdAt: 'desc' }, take: 30 }).catch(() => []),
+      q<{ n: bigint }>(`SELECT COUNT(*)::bigint AS n FROM "Lead" WHERE "type"='launch-brief' AND "createdAt" >= $1`),
+      q<{ label: string; n: bigint }>(`SELECT "status" AS label, COUNT(*)::bigint AS n FROM "Lead" WHERE "type"='launch-brief' AND "createdAt" >= $1 GROUP BY 1 ORDER BY n DESC`),
+      q<{ label: string; n: bigint }>(`SELECT COALESCE("country",'—') AS label, COUNT(*)::bigint AS n FROM "Lead" WHERE "type"='launch-brief' AND "createdAt" >= $1 GROUP BY 1 ORDER BY n DESC LIMIT 10`),
+      q<{ label: string; n: bigint }>(`SELECT COALESCE("city",'—') AS label, COUNT(*)::bigint AS n FROM "Lead" WHERE "type"='launch-brief' AND "createdAt" >= $1 GROUP BY 1 ORDER BY n DESC LIMIT 15`),
+      q<{ label: string; n: bigint }>(`SELECT COALESCE(NULLIF("details"::json->>'goal',''),'—') AS label, COUNT(*)::bigint AS n FROM "Lead" WHERE "type"='launch-brief' AND "createdAt" >= $1 GROUP BY 1 ORDER BY n DESC LIMIT 10`),
+      q<{ date: string; n: bigint }>(`SELECT ${bucket} AS date, COUNT(*)::bigint AS n FROM "Lead" WHERE "type"='launch-brief' AND "createdAt" >= $1 GROUP BY 1 ORDER BY 1 ASC`),
+      prisma.lead.findMany({ where: { type: 'launch-brief', createdAt: { gte: since } }, orderBy: { createdAt: 'desc' }, take: 30 }).catch(() => []),
       q<{ n: bigint }>(`SELECT COUNT(*)::bigint AS n FROM "Event" WHERE "type"='call_click' AND "createdAt" >= $1`),
       q<{ label: string; n: bigint }>(`SELECT COALESCE("page",'—') AS label, COUNT(*)::bigint AS n FROM "Event" WHERE "type"='call_click' AND "createdAt" >= $1 GROUP BY 1 ORDER BY n DESC LIMIT 15`),
       q<{ date: string; n: bigint }>(`SELECT ${bucket} AS date, COUNT(*)::bigint AS n FROM "Event" WHERE "type"='call_click' AND "createdAt" >= $1 GROUP BY 1 ORDER BY 1 ASC`),

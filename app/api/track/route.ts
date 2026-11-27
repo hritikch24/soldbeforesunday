@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
         ref: str('ref', 1000),
         ua: req.headers.get('user-agent')?.slice(0, 300) ?? null,
         session: str('session', 100),
-        ip,
+        ip: null,
         country: req.headers.get('x-vercel-ip-country')?.slice(0, 10) ?? null,
         device: str('device', 50),
         browser: str('browser', 50),

@@ -1,15 +1,3 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-
-export const metadata: Metadata = { title: 'Message Received', robots: { index: false } };
-
-export default function ThanksPage() {
-  return (
-    <section className="mx-auto max-w-2xl px-4 py-24 text-center">
-      <p className="text-4xl">✓</p>
-      <h1 className="h-display mt-3 text-4xl font-bold text-ink">Got it — we&rsquo;ll reply within a day.</h1>
-      <p className="mt-4 text-lg text-ink/70">If you&rsquo;re ready for a cash offer in the meantime, the two-minute UK property form starts your enquiry:</p>
-      <Link href="/#offer" className="btn-ink mt-6">Get My Cash Offer</Link>
-    </section>
-  );
-}
+export const metadata: Metadata = { title: "Your brief is received.", alternates: {canonical: '/thanks'} ,robots: {index: false, follow: false} };
+export default function Page() { return <div dangerouslySetInnerHTML={{ __html: "<main id=\"main\" class=\"legal-page wrap\"><a class=\"back-home\" href=\"/\">Sold Before Sunday</a><h1>Your brief is received.</h1><p>Thank you for getting in touch. We will use your supplied email address to discuss scope and availability. This receipt is an enquiry acknowledgement, not a confirmed booking or invoice.</p><p>Have something to add? Email <a href=\"mailto:support@soldbeforesunday.com\">support@soldbeforesunday.com</a>.</p></main>" }} />; }

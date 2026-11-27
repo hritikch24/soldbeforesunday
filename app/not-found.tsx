@@ -1,10 +1,1 @@
-import Link from 'next/link';
-
-export default function NotFound() {
-  return (
-    <section className="mx-auto max-w-2xl px-4 py-24 text-center">
-      <h1 className="text-4xl font-extrabold text-slate-900">Page not found</h1>
-      <p className="mt-6"><Link href="/" className="font-bold text-emerald-700 underline">Get your cash offer here →</Link></p>
-    </section>
-  );
-}
+export default function NotFound() { return <main id="main" className="legal-page wrap"><a href="/">Sold Before Sunday</a><h1>This page has moved on.</h1><p>Sold Before Sunday now builds focused landing pages for your next launch.</p><p><a href="/">Explore the Sunday sprint</a></p></main>; }

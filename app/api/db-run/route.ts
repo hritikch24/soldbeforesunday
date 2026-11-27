@@ -5,6 +5,7 @@ import fs from 'fs';
 import path from 'path';
 
 function isAuthorized(request: NextRequest): boolean {
+  if (!ADMIN_KEY) return false;
   const authHeader = request.headers.get('authorization');
   if (authHeader) {
     const [scheme, token] = authHeader.split(' ');

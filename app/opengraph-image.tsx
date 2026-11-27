@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og';
 
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
-export const alt = 'Sold Before Sunday — Sell your house fast for cash';
+export const alt = 'Sold Before Sunday — Weekly $750 landing-page sprints';
 
 export default function OGImage() {
   return new ImageResponse(
@@ -15,14 +15,14 @@ export default function OGImage() {
           flexDirection: 'column',
           justifyContent: 'center',
           padding: '80px',
-          background: '#10231b',
-          color: '#faf7f1',
+          background: '#f5f5f2',
+          color: '#27262c',
         }}
       >
-        <div style={{ fontSize: 34, color: '#c79a3b', letterSpacing: 6, textTransform: 'uppercase' }}>Sold Before Sunday</div>
-        <div style={{ fontSize: 84, fontWeight: 700, marginTop: 24, lineHeight: 1.05 }}>Sell the house.</div>
-        <div style={{ fontSize: 84, fontWeight: 700, color: '#c79a3b', lineHeight: 1.05 }}>Skip the circus.</div>
-        <div style={{ fontSize: 30, marginTop: 36, color: '#cfe0d6' }}>UK cash-buyer introductions · Free enquiry · No obligation</div>
+        <div style={{ fontSize: 34, color: '#8774b5', letterSpacing: 6, textTransform: 'uppercase' }}>Sold Before Sunday</div>
+        <div style={{ fontSize: 84, fontWeight: 700, marginTop: 24, lineHeight: 1.05 }}>Your idea.</div>
+        <div style={{ fontSize: 84, fontWeight: 700, color: '#8774b5', lineHeight: 1.05 }}>Live by next Sunday.</div>
+        <div style={{ fontSize: 30, marginTop: 36, color: '#64636b' }}>One clear offer · One landing page · $750 USD</div>
       </div>
     ),
     size

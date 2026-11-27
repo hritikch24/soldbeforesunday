@@ -1,16 +1,6 @@
-import type { Metadata } from 'next';
-import UKLanding from '@/components/UKLanding';
-
-export const metadata: Metadata = {
-  title: { absolute: 'Sell My House Fast UK | Sold Before Sunday' },
-  description: 'Sell your house fast in the UK. Request a free cash-buyer introduction across England, Scotland, Wales and Northern Ireland. No obligation. Call +44 7780 443069.',
-  alternates: { canonical: '/' },
-  openGraph: {
-    title: 'Sell My House Fast UK | Sold Before Sunday',
-    description: 'Free cash-buyer introductions across all four UK nations. Houses and flats considered; buyer availability varies by postcode.',
-    url: '/',
-    locale: 'en_GB',
-  },
-};
-
-export default function Home() { return <UKLanding />; }
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import Script from 'next/script';
+// Trusted, repository-owned markup, prerendered at build time.
+const html = readFileSync(path.join(process.cwd(), 'content/home.html'), 'utf8');
+export default function Home() { return <><div dangerouslySetInnerHTML={{ __html: html }} /><Script src="/studio/app.js" strategy="afterInteractive" /></>; }

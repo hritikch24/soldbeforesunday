@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-const KEY = 'sbs_tracking_consent_v1';
+const KEY = 'sbs_tracking_consent_v2';
 export const CONSENT_EVENT = 'sbs:tracking-consent';
 export const SETTINGS_EVENT = 'sbs:cookie-settings';
 

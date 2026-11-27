@@ -37,12 +37,12 @@ export default function CookieConsent() {
   }
 
   if (!open) return null;
-  return <aside aria-label="Cookie choices" className="fixed inset-x-3 bottom-20 z-[110] mx-auto max-w-lg rounded-2xl border border-[#ddd5c4] bg-cream p-5 text-ink shadow-xl md:inset-x-auto md:bottom-5 md:right-5">
-    <p className="h-display text-lg font-bold">Your privacy choices</p>
-    <p className="mt-2 text-sm leading-relaxed text-ink/70">We use optional usage tracking and Google analytics or advertising tags only with your permission. Your enquiry works with either choice. <Link href="/privacy#cookies" className="underline">Privacy details</Link>.</p>
-    <div className="mt-4 grid grid-cols-2 gap-3">
-      <button type="button" onClick={() => choose(false)} className="rounded-full border border-ink px-4 py-2.5 text-sm font-semibold">Reject optional</button>
-      <button type="button" onClick={() => choose(true)} className="rounded-full border border-ink bg-ink px-4 py-2.5 text-sm font-semibold text-white">Accept optional</button>
+  return <aside aria-label="Cookie choices" className="cookie-banner">
+    <h2>Your privacy choices</h2>
+    <p>Optional analytics help us understand which demos and campaigns people use. Your brief works either way. <Link href="/privacy#cookies">Privacy details</Link>.</p>
+    <div className="cookie-actions">
+      <button type="button" onClick={() => choose(false)}>Reject optional</button>
+      <button type="button" onClick={() => choose(true)}>Accept optional</button>
     </div>
   </aside>;
 }

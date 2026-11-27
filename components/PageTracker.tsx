@@ -62,6 +62,19 @@ function Tracker() {
   const consent = useTrackingConsent();
   const search = useSearchParams();
   useEffect(() => {
+    const conversion = () => {
+      trackEvent('engagement', { action: 'brief_received' });
+      if (hasTrackingConsent()) (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag?.('event', 'generate_lead', { currency: 'USD' });
+    };
+    const click = (event: MouseEvent) => {
+      const anchor = (event.target as HTMLElement)?.closest?.('a[href]');
+      if (anchor?.getAttribute('href')?.startsWith('/demos/')) trackEvent('engagement', { action: 'demo_open' });
+    };
+    window.addEventListener('sbs:conversion', conversion);
+    document.addEventListener('click', click);
+    return () => { window.removeEventListener('sbs:conversion', conversion); document.removeEventListener('click', click); };
+  }, []);
+  useEffect(() => {
     if (pathname.startsWith('/metrics') || pathname.startsWith('/admin') || pathname.startsWith('/api')) return;
     trackEvent('pageview');
     // search included so SPA navigations with new UTMs re-fire
