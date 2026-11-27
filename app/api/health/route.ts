@@ -6,7 +6,14 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   let database = false, notifications = false;
   const checks = [
-    (async () => { try { await prisma.$queryRawUnsafe('SELECT 1'); database = true; } catch { /* No configuration or connection. */ } })(),
+    (async () => {
+      try {
+        const rights = await prisma.$queryRawUnsafe<{ writable: boolean }[]>(`SELECT has_table_privilege('"Lead"', 'INSERT') AS writable`);
+        // Also verify the columns used by this release, without writing a lead.
+        await prisma.$queryRawUnsafe('SELECT "id", "type", "name", "email", "page", "details" FROM "Lead" LIMIT 0');
+        database = rights[0]?.writable === true;
+      } catch { /* Missing configuration, table, permission or connection. */ }
+    })(),
     (async () => {
       const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID;
       if (!token || !chat) return;
