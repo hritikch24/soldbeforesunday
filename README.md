@@ -13,7 +13,7 @@ KraftAI remains the broader-project brand. This repository replaces the former p
 
 ## Brief delivery
 
-/api/brief validates bounded inputs, same-origin submissions, permission and a honeypot. It stores type launch-brief in the existing Lead table and attempts a private Telegram notification. It returns a receipt only if at least one path succeeds. Retry IDs avoid duplicate database records and repeat notifications for already stored briefs. Request text remains in the form on failure. Current-page UTM source/medium/campaign/content are included with the brief.
+/api/brief validates bounded inputs, same-origin submissions, permission and a honeypot. It stores type launch-brief in the existing Lead table and attempts a private Telegram notification. It returns a receipt only if at least one path succeeds. Retry IDs avoid duplicate database records and repeat notifications for already stored briefs. Request text remains in the form on failure. Current-page UTM source/medium/campaign/content are included with the brief. Email and WhatsApp alternatives open user-controlled drafts to the monitored support@burgeonus.com inbox and approved US +1 773 870 8925 line. They never automatically send. The .com currently has no MX, so its former support address is not used.
 
 Existing /admin and /metrics remain, with launch-brief filtering. Historical property records stay in the database. /api/lead returns 410, and retired property pages return 404. Sitemap, metadata and share image now describe the sprint service.
 

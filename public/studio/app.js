@@ -258,6 +258,13 @@
   refreshIntake();setInterval(() => { if (!document.hidden) updateClock(); }, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshIntake(); });
   $$('[data-cookie-settings]').forEach(el => el.addEventListener('click', () => window.dispatchEvent(new Event('sbs:cookie-settings'))));
+  function prepareContact(event) {
+    const form = $('#brief-form');
+    const value = name => form.elements.namedItem(name)?.value?.trim() || '';
+    const text = `Sold Before Sunday — launch enquiry\nName: ${value('name')}\nBusiness: ${value('brand')}\nEmail: ${value('email')}\nGoal: ${form.querySelector('[name=goal]:checked')?.value || ''}\n\n${value('idea')}\n\nProposed scope: $750 USD landing-page sprint. Please confirm scope and availability.`;
+    event.currentTarget.href = event.currentTarget.id === 'email-brief' ? 'mailto:support@burgeonus.com?subject=Sold%20Before%20Sunday%20launch%20enquiry&body=' + encodeURIComponent(text) : 'https://wa.me/17738708925?text=' + encodeURIComponent(text);
+  }
+  $('#email-brief').addEventListener('click', prepareContact);$('#whatsapp-brief').addEventListener('click', prepareContact);
   $('#brief-form').addEventListener('submit', async event => {
     event.preventDefault();
     const form = event.currentTarget;

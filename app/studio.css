@@ -19,3 +19,5 @@
 @media(max-width:350px){.header nav>a{font-size:11px}.header nav{gap:11px}.brand-wordmark strong{font-size:22px}.brand svg{width:25px}.hero-actions{align-items:flex-start;flex-direction:column}.hero h1{font-size:62px}.intake-band{column-gap:10px}.intake-date{font-size:14px}}
 .brand>.brand-wordmark{font-size:12px;line-height:1.12;letter-spacing:-.3px}.brand>.brand-wordmark strong{font-size:31px}.sora-copy,.sora-scene{min-width:0}
 @media(max-width:540px){.brand>.brand-wordmark{font-size:10px}.brand>.brand-wordmark strong{font-size:25px}}
+
+.contact-alternatives{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:17px}.contact-alternatives a{font-size:14px;text-decoration:underline;text-underline-offset:4px;padding:9px 0;min-height:44px}

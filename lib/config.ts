@@ -13,7 +13,7 @@ export const GOOGLE_ADS_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID ?? '';
 export const ADS_LEAD_LABEL = process.env.NEXT_PUBLIC_ADS_LEAD_LABEL ?? ''; // e.g. 'AbCdEfGhIj0KLMNO' (conversion label only)
 export const GSC_VERIFICATION = process.env.NEXT_PUBLIC_GSC_VERIFICATION ?? ''; // Google Search Console HTML-tag token
 export const ADMIN_KEY = process.env.ADMIN_KEY ?? ''; // Server-only; admin routes fail closed when unset.
-export const CONTACT_EMAIL = 'support@soldbeforesunday.com'; // support inbox (privacy, footer, contact page)
+export const CONTACT_EMAIL = 'support@burgeonus.com'; // support inbox (privacy, footer, contact page)
 // Phone/WhatsApp for enquiries. Leave PHONE empty ('') to hide all call/WhatsApp
 // buttons site-wide; fill both to activate them everywhere at once.
 export const PHONE = '+17738708925';

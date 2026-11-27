@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
       throw error;
     }
   }, () => sendTelegram(`<b>NEW LAUNCH BRIEF — Sold Before Sunday</b>\n${e(data.name)} · ${e(data.brand)}\n${e(data.email)}\nGoal: ${e(data.goal)}\n\n${e(data.idea)}\n\nIntake: ${window.intakeId} · Target Sunday: ${window.targetLaunch.slice(0,10)}\nSource: ${e(data.attribution.source || 'direct')} / ${e(data.attribution.campaign || 'unattributed')}\nRef: ${requestId}`));
-  if (!result.accepted) return NextResponse.json({ error: 'Your brief could not be delivered. Your text is still here. Please try again or email support@soldbeforesunday.com.' }, { status: 503 });
+  if (!result.accepted) return NextResponse.json({ error: 'Your brief could not be delivered. Your text is still here. Please try again or email support@burgeonus.com.' }, { status: 503 });
   if (!isJSON) return NextResponse.redirect(new URL('/thanks', req.url), 303);
   return NextResponse.json({ ok: true, reference: requestId.slice(0, 8), ...window }, { headers: { 'Cache-Control': 'no-store' } });
 }
