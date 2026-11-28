@@ -10,7 +10,11 @@ interface LeadRow {
   page: string | null; details: string | null; score: string | null; status: string;
 }
 interface CallRow { page: string; phone: string; device: string; country: string; created_at: string }
+function briefInfo(lead: LeadRow): { pageType?: string; direction?: string } {
+  try { return JSON.parse(lead.details || '{}'); } catch { return {}; }
+}
 interface Metrics {
+  offer?: { remainingSlots: number | null; priceUSD: number | null };
   period: { hours: number; since: string };
   traffic: { totalViews: number; uniqueSessions: number; topPages: Row[]; topReferrers: Row[]; devices: Row[]; browsers: Row[]; countries: Row[]; ips: Row[]; utmSources: Row[]; series: Point[] };
   leads: { total: number; byStatus: Row[]; byCountry: Row[]; byCity: Row[]; byReason: Row[]; series: Point[]; recent: LeadRow[] };
@@ -171,13 +175,23 @@ export default function MetricsPage() {
   useEffect(() => { if (authed && apiKey) load(apiKey, period); }, [authed, apiKey, period, load]);
 
   async function setStatus(id: string, status: string) {
+    let confirmedPriceUSD: number | undefined;
+    if (status === 'sold') {
+      const agreed = window.prompt('Confirm a real booking only after scope and payment are agreed. Enter the agreed price in USD (500 or 750):', String(data?.offer?.priceUSD || 500));
+      if (agreed === null) return;
+      confirmedPriceUSD = Number(agreed);
+      if (![500, 750].includes(confirmedPriceUSD)) { window.alert('Enter 500 or 750.'); return; }
+    }
     const res = await fetch(`/api/leads/${id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({ status }),
+      body: JSON.stringify({ status, confirmedPriceUSD }),
     }).catch(() => null);
     if (res?.ok && data) {
-      setData({ ...data, leads: { ...data.leads, recent: data.leads.recent.map((l) => (l.id === id ? { ...l, status } : l)) } });
+      await load(apiKey, period);
+    } else {
+      const result = await res?.json().catch(() => null);
+      window.alert(result?.error || 'Could not update the project. Please try again.');
     }
   }
 
@@ -286,11 +300,12 @@ export default function MetricsPage() {
             })()}
 
             <h2 className="mt-10 text-xl font-extrabold text-slate-900">Recent leads ({data.leads.recent.length})</h2>
+            <p className="mt-3 text-sm text-slate-600">Founding-client availability: {data.offer?.remainingSlots ?? 'Unknown'} of 3. Mark sold to confirm an actual booking; each confirmed $500 project permanently uses one place.</p>
             <div className="mt-3 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-slate-100 text-left text-xs uppercase tracking-wider text-slate-400">
-                    <th className="px-4 py-3">Name</th><th className="px-4 py-3">Phone</th><th className="px-4 py-3">Where</th><th className="px-4 py-3">AI score</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">When</th>
+                    <th className="px-4 py-3">Name</th><th className="px-4 py-3">Email</th><th className="px-4 py-3">Page</th><th className="px-4 py-3">Direction</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">When</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -298,11 +313,11 @@ export default function MetricsPage() {
                     <>
                       <tr key={l.id} className="cursor-pointer border-b border-slate-50 hover:bg-slate-50" onClick={() => setExpanded(expanded === l.id ? null : l.id)}>
                         <td className="px-4 py-3 font-semibold text-slate-900">{l.name ?? '—'}</td>
-                        <td className="px-4 py-3"><a href={`tel:${l.phone}`} className="text-slate-700 hover:text-emerald-600" onClick={(e) => e.stopPropagation()}>{l.phone ?? '—'}</a></td>
-                        <td className="px-4 py-3 text-slate-600">{[l.city, l.country?.toUpperCase()].filter(Boolean).join(', ') || '—'}</td>
-                        <td className="max-w-[200px] truncate px-4 py-3 text-violet-700" title={l.score ?? ''}>{l.score ?? '—'}</td>
+                        <td className="px-4 py-3"><a href={`mailto:${l.email}`} className="text-slate-700 hover:text-emerald-600" onClick={(e) => e.stopPropagation()}>{l.email ?? '—'}</a></td>
+                        <td className="px-4 py-3 text-slate-600">{briefInfo(l).pageType || 'landing'}</td>
+                        <td className="px-4 py-3 text-slate-600">{briefInfo(l).direction || 'undecided'}</td>
                         <td className="px-4 py-3">
-                          <select value={l.status} onClick={(e) => e.stopPropagation()} onChange={(e) => setStatus(l.id, e.target.value)} className={`cursor-pointer appearance-none rounded-full border-0 px-2.5 py-1 text-xs font-semibold ${STATUS_STYLE[l.status] ?? STATUS_STYLE.new}`}>
+                          <select aria-label={`Status for ${l.name || 'project'}`} value={l.status} onClick={(e) => e.stopPropagation()} onChange={(e) => setStatus(l.id, e.target.value)} className={`cursor-pointer appearance-none rounded-full border-0 px-2.5 py-1 text-xs font-semibold ${STATUS_STYLE[l.status] ?? STATUS_STYLE.new}`}>
                             {['new', 'contacted', 'sold', 'junk'].map((s) => (<option key={s} value={s}>{s}</option>))}
                           </select>
                         </td>

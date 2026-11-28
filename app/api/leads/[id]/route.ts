@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import prisma from '@/lib/prisma';
+import { updateLeadStatus } from '@/lib/offer';
 import { ADMIN_KEY, isAdminKey } from '@/lib/admin';
 
 function isAuthorized(request: NextRequest): boolean {
@@ -16,15 +16,16 @@ function isAuthorized(request: NextRequest): boolean {
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   if (!isAuthorized(request)) return NextResponse.json({ error: 'Unauthorised.' }, { status: 401 });
   const { id } = await params;
-  const body = (await request.json().catch(() => ({}))) as { status?: string };
+  const body = (await request.json().catch(() => ({}))) as { status?: string; confirmedPriceUSD?: number };
   const status = String(body.status ?? '');
   if (!['new', 'contacted', 'sold', 'junk'].includes(status)) {
     return NextResponse.json({ error: 'Invalid status.' }, { status: 400 });
   }
   try {
-    await prisma.lead.update({ where: { id }, data: { status } });
+    await updateLeadStatus(id, status, body.confirmedPriceUSD);
     return NextResponse.json({ ok: true });
-  } catch {
-    return NextResponse.json({ error: 'Update failed.' }, { status: 500 });
+  } catch (error) {
+    const message = error instanceof Error && error.message.startsWith('Confirm the agreed') ? error.message : 'Update failed. Check the project and try again.';
+    return NextResponse.json({ error: message }, { status: message.startsWith('Confirm') ? 409 : 500 });
   }
 }

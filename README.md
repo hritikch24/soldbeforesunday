@@ -1,12 +1,12 @@
 # Sold Before Sunday
 
-Weekly $750 landing-page sprints at https://www.soldbeforesunday.com.
+Custom homepage and landing-page sprints: first three confirmed projects $500 USD each; then $750 USD at https://www.soldbeforesunday.com.
 KraftAI remains the broader-project brand. This repository replaces the former property-introduction website; the prior tracked source is preserved on archive/property-site-2026-11-28 and in Git history. No customer database rows were removed or migrated.
 
 ## Experience
 
 - Server-rendered sales page with a procedural Canvas sculpture, three directions, reduced-motion support and offscreen/background pauses.
-- Separate original fictional hospitality and product demos at /demos/sora and /demos/form. Their downloads are browser-local. No reservations, orders or charges occur.
+- Five original fictional demos: /demos/sora (hospitality), /demos/form (product), /demos/cedar (interiors), /demos/field (advisory), /demos/folio (creative). Their downloads are browser-local. No reservations, orders or charges occur.
 - Actual weekly Sunday 23:59 UTC intake, shared between /api/intake and /api/brief. Later briefs receive the following intake; refreshing does not reset the cut-off.
 - A brief is an enquiry. Scope, capacity, content, payment terms and delivery date must be agreed before payment. No automated checkout, revenue or customer-result claims.
 - Broader work links to kraftai.in.
@@ -23,7 +23,7 @@ Runtime configuration: DATABASE_URL, or TELEGRAM_BOT_TOKEN plus TELEGRAM_CHAT_ID
 
 npm run dev
 npm run build
-node --test tests/launch-sprint.test.mjs tests/tracking-consent.test.mjs
+node --experimental-strip-types --test tests/*.test.mjs
 
 Node 22.18+ is needed for direct TypeScript test imports. Browser QA covers desktop/mobile layouts, receipt failure/retry, UTM capture, downloads, clipboard, modal focus, demo selections and audio start/stop. Use dummy contacts and disable delivery credentials for local submission tests. Test production with owner-controlled data only; a synthetic QA brief is not a commercial lead.
 
@@ -42,3 +42,9 @@ The owning Vercel browser profile blocked automation, so owner recovery is avail
 Run `node scripts/recover-owner-key.mjs` locally. It checks the deployment public-key identifier, decrypts locally and writes ~/Downloads/SoldBeforeSunday-admin-key.txt with permissions 0600. Paste that file's content into /metrics. The recovery private key is at ~/.config/soldbeforesunday/owner-recovery-private.pem (0600, parent 0700); it is not in this repository or on Vercel. Keep an owner-controlled backup of that private file.
 
 A configured ADMIN_KEY overrides the derived fallback. Changing the database credential or owner public key rotates the fallback key; rerun recovery afterwards. If the recovery private key is lost, the repository owner can install a new public key through the normal source/deploy workflow, or configure a new ADMIN_KEY in Vercel. Recovery ciphertext alone grants no access to metrics or lead data.
+
+## Founding-client availability
+
+The first three confirmed bookings are $500, then the standard rate is $750. The counter never resets weekly. Live availability is server-rendered and refreshed through /api/intake. If database availability cannot be verified, no slot count is claimed. Choose from five existing demo directions; the deliverable is one customised homepage or landing page, not five bespoke builds.
+
+In /metrics, mark a real confirmed project sold and explicitly confirm the agreed price. /admin provides the same action. Booking writes use a PostgreSQL advisory transaction lock and permanent server-owned foundingBooking receipts in Lead.details. Concurrent confirmations cannot allocate more than three $500 bookings. Changing a status does not replenish the offer. A brief alone does not reserve capacity. No schema migration is required; existing data and private admin access are preserved.

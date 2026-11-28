@@ -47,7 +47,7 @@ interface EventDelegate {
 }
 
 export interface RawCapable {
-  $executeRawUnsafe(sql: string): Promise<number>;
+  $executeRawUnsafe(sql: string, ...values: unknown[]): Promise<number>;
   $queryRawUnsafe<T = unknown>(sql: string, ...values: unknown[]): Promise<T>;
 }
 
@@ -55,5 +55,5 @@ const globalForPrisma = globalThis as unknown as { prismaClient?: PrismaClient }
 const client = globalForPrisma.prismaClient ?? new PrismaClient();
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prismaClient = client;
 
-const prisma = client as unknown as { lead: LeadDelegate; event: EventDelegate } & RawCapable;
+const prisma = client as unknown as { lead: LeadDelegate; event: EventDelegate; $transaction<T>(fn: (tx: RawCapable) => Promise<T>): Promise<T> } & RawCapable;
 export default prisma;

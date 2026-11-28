@@ -228,13 +228,23 @@
     });
     $$('[data-close-dialog]', dialog).forEach(button => button.addEventListener('click', () => dialog.close()));
   });
-  $$('[data-open-brief]').forEach(button => button.addEventListener('click', () => openDialog($('#brief-dialog'))));
+  function chooseDemo(name) {
+    const select = $('#project-direction');
+    if ([...select.options].some(option => option.value === name)) select.value = name;
+  }
+  const requestedDemo = new URLSearchParams(location.search).get('demo');
+  if (requestedDemo) chooseDemo(requestedDemo);
+  $$('[data-open-brief]').forEach(button => button.addEventListener('click', () => {
+    if (button.dataset.demo) chooseDemo(button.dataset.demo);
+    openDialog($('#brief-dialog'));
+  }));
   if (location.hash === '#brief') openDialog($('#brief-dialog'));
   let brief = '';
   let requestId = crypto.randomUUID();
   let lastPayload = '';
   const intakeLabel = iso => new Date(iso).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' });
   let cutoff = null, clockOffset = 0, refreshing = false;
+  let currentPrice = $('[data-offer-price]')?.textContent || 'Price to confirm';
   async function refreshIntake() {
     if (refreshing) return;
     refreshing = true;
@@ -242,6 +252,10 @@
       const response = await fetch('/api/intake', { cache: 'no-store' });
       if (!response.ok) return;
       const data = await response.json();
+      currentPrice = data.priceUSD ? '$' + data.priceUSD : 'Price to confirm';
+      $$('[data-offer-price]').forEach(el => el.textContent = currentPrice);
+      const availability = data.remainingSlots === null ? 'Availability to be confirmed' : data.remainingSlots > 0 ? `${data.remainingSlots} of 3 founding-client slots available` : 'Founding places filled · standard rate now applies';
+      $$('[data-offer-slots]').forEach(el => el.textContent = availability);
       cutoff = new Date(data.cutoff).getTime();clockOffset = new Date(data.serverNow).getTime() - Date.now();
       $$('[data-cutoff-label]').forEach(el => el.textContent = intakeLabel(data.cutoff) + ', 23:59 UTC');
       updateClock();
@@ -255,13 +269,13 @@
     const hours = Math.floor(left / 3600000), minutes = Math.floor(left / 60000) % 60;
     $$('[data-time-left]').forEach(el => el.textContent = `${Math.floor(hours / 24)}d ${hours % 24}h ${minutes}m`);
   }
-  refreshIntake();setInterval(() => { if (!document.hidden) updateClock(); }, 30000);
+  refreshIntake();setInterval(() => { if (!document.hidden) { updateClock();refreshIntake(); } }, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshIntake(); });
   $$('[data-cookie-settings]').forEach(el => el.addEventListener('click', () => window.dispatchEvent(new Event('sbs:cookie-settings'))));
   function prepareContact(event) {
     const form = $('#brief-form');
     const value = name => form.elements.namedItem(name)?.value?.trim() || '';
-    const text = `Sold Before Sunday — launch enquiry\nName: ${value('name')}\nBusiness: ${value('brand')}\nEmail: ${value('email')}\nGoal: ${form.querySelector('[name=goal]:checked')?.value || ''}\n\n${value('idea')}\n\nProposed scope: $750 USD landing-page sprint. Please confirm scope and availability.`;
+    const text = `Sold Before Sunday — launch enquiry\nName: ${value('name')}\nBusiness: ${value('brand')}\nEmail: ${value('email')}\nGoal: ${form.querySelector('[name=goal]:checked')?.value || ''}\n\n${value('idea')}\n\nPage: ${value('pageType')} · Design: ${value('direction')}\nProposed scope: ${currentPrice} USD custom-page sprint. Please confirm scope and availability.`;
     event.currentTarget.href = event.currentTarget.id === 'email-brief' ? 'mailto:support@burgeonus.com?subject=Sold%20Before%20Sunday%20launch%20enquiry&body=' + encodeURIComponent(text) : 'https://wa.me/17738708925?text=' + encodeURIComponent(text);
   }
   $('#email-brief').addEventListener('click', prepareContact);$('#whatsapp-brief').addEventListener('click', prepareContact);
@@ -285,7 +299,7 @@
       const response = await fetch('/api/brief', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload, requestId }), signal: AbortSignal.timeout(25000) });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || result.ok !== true) throw new Error(result.error || 'Your brief could not be delivered. Please try again or email us.');
-      brief = `SOLD BEFORE SUNDAY — LAUNCH BRIEF\n\nReference: ${result.reference}\nName: ${fields.name}\nBrand: ${fields.brand}\nReply email: ${fields.email}\nGoal: ${fields.goal}\n\nThe offer\n${fields.idea}\n\nRequested intake: ${intakeLabel(result.cutoff)}\nTarget launch: ${intakeLabel(result.targetLaunch)}\nProposed scope: One responsive landing page (up to six sections), one enquiry integration, copy refinement, basic metadata, one revision, source-code handover.\nProposed fixed price: USD 750\n\nScope, capacity, content, payment and the delivery date must be confirmed in writing. This receipt is not a booking or invoice.`;
+      brief = `SOLD BEFORE SUNDAY — LAUNCH BRIEF\n\nReference: ${result.reference}\nName: ${fields.name}\nBrand: ${fields.brand}\nReply email: ${fields.email}\nGoal: ${fields.goal}\nPage: ${fields.pageType}\nDesign direction: ${fields.direction}\n\nThe offer\n${fields.idea}\n\nRequested intake: ${intakeLabel(result.cutoff)}\nTarget launch: ${intakeLabel(result.targetLaunch)}\nProposed scope: One responsive homepage or landing page (up to six sections), one enquiry integration, copy refinement, basic metadata, one revision, source-code handover.\nProposed fixed price: ${result.priceUSD ? `USD ${result.priceUSD}` : 'To be confirmed'}\n\nScope, capacity, content, payment and the delivery date must be confirmed in writing. This receipt is not a booking or invoice.`;
       $('#brief-output').textContent = brief;
       $('#receipt-note').textContent = `Reference ${result.reference}. Your brief is in the ${intakeLabel(result.cutoff)} intake. We’ll use ${fields.email} to discuss scope and availability.`;
       $('#brief-form-view').hidden = true;$('#brief-result').hidden = false;

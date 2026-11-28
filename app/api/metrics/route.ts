@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { readLaunchOffer } from '@/lib/offer';
 import { ADMIN_KEY, isAdminKey } from '@/lib/admin';
 
 function isAuthorized(request: NextRequest): boolean {
@@ -84,6 +85,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         series: ser(callSeries),
         recent: recentCalls.map((r) => ({ ...r, created_at: new Date(r.created_at).toISOString() })),
       },
+      offer: await readLaunchOffer(),
       engagement: {
         actions: ser(engagementActions),
       },

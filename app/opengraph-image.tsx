@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og';
 
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
-export const alt = 'Sold Before Sunday — Weekly $750 landing-page sprints';
+export const alt = 'Sold Before Sunday — Five demo directions. One custom page.';
 
 export default function OGImage() {
   return new ImageResponse(
@@ -22,7 +22,7 @@ export default function OGImage() {
         <div style={{ fontSize: 34, color: '#8774b5', letterSpacing: 6, textTransform: 'uppercase' }}>Sold Before Sunday</div>
         <div style={{ fontSize: 84, fontWeight: 700, marginTop: 24, lineHeight: 1.05 }}>Your idea.</div>
         <div style={{ fontSize: 84, fontWeight: 700, color: '#8774b5', lineHeight: 1.05 }}>Live by next Sunday.</div>
-        <div style={{ fontSize: 30, marginTop: 36, color: '#64636b' }}>One clear offer · One landing page · $750 USD</div>
+        <div style={{ fontSize: 30, marginTop: 36, color: '#64636b' }}>Five design directions. One custom page.</div>
       </div>
     ),
     size

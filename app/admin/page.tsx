@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import prisma, { type LeadRecord } from '@/lib/prisma';
 import { ADMIN_KEY, isAdminKey } from '@/lib/admin';
 import { revalidatePath } from 'next/cache';
+import { readLaunchOffer, updateLeadStatus } from '@/lib/offer';
 
 export const metadata: Metadata = { title: 'Leads Admin', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
@@ -9,7 +10,7 @@ export const dynamic = 'force-dynamic';
 async function setStatus(formData: FormData) {
   'use server';
   if (!isAdminKey(formData.get('key'))) return;
-  await prisma.lead.update({ where: { id: String(formData.get('id')) }, data: { status: String(formData.get('status')) } });
+  await updateLeadStatus(String(formData.get('id')), String(formData.get('status')), Number(formData.get('confirmedPriceUSD')));
   revalidatePath('/admin');
 }
 
@@ -37,7 +38,7 @@ async function getStats(): Promise<Stat | null> {
 function BriefDetails({ details }: { details: string | null }) {
   try {
     const d = JSON.parse(details || '{}');
-    return <div className="mt-4 space-y-2 text-sm text-slate-700"><p><strong>{String(d.brand || '')}</strong> · {String(d.goal || '')}</p><p className="whitespace-pre-wrap">{String(d.idea || '')}</p><p>Intake: {String(d.intakeId || 'Unassigned')} · Source: {String(d.attribution?.source || 'Direct')} / {String(d.attribution?.campaign || 'Unattributed')}</p></div>;
+    return <div className="mt-4 space-y-2 text-sm text-slate-700"><p><strong>{String(d.brand || '')}</strong> · {String(d.goal || '')}</p><p>Page: {String(d.pageType || 'landing')} · Direction: {String(d.direction || 'undecided')} · Proposed: {d.priceUSD ? `$${d.priceUSD}` : 'To confirm'}</p>{d.foundingBooking && <p>Confirmed booking: ${String(d.foundingBooking.priceUSD)} · {String(d.foundingBooking.confirmedAt)}</p>}<p className="whitespace-pre-wrap">{String(d.idea || '')}</p><p>Intake: {String(d.intakeId || 'Unassigned')} · Source: {String(d.attribution?.source || 'Direct')} / {String(d.attribution?.campaign || 'Unattributed')}</p></div>;
   } catch { return null; }
 }
 
@@ -54,11 +55,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     dbError = true;
   }
   const stats = await getStats();
+  const offer = await readLaunchOffer();
   const forms = leads.filter((l) => l.type !== 'call_click');
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-10">
       <h1 className="text-3xl font-extrabold">Launch briefs &amp; Analytics</h1>
+      <p className="mt-4">Founding-client slots: {offer.remainingSlots ?? 'Unknown'} of 3 available. Mark sold only after confirming the booking and agreed price. A confirmed $500 booking permanently uses one place.</p>
       {dbError && <p className="mt-4 rounded-lg bg-red-50 p-4 text-red-700">Database unreachable — check DATABASE_URL, then run /api/db-run.</p>}
       {stats && (
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
@@ -79,6 +82,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${badge[l.status] ?? badge.new}`}>{l.status}</span>
                 <span className="ml-2 font-bold">{l.name ?? '—'}</span>
                 <span className="ml-2 text-slate-600">{l.phone ?? ''}</span>
+                <a className="ml-2 text-sm underline" href={`mailto:${l.email || ''}`}>{l.email}</a>
                 <span className="ml-2 text-sm text-slate-400">{[l.city, l.country].filter(Boolean).join(', ')}</span>
               </div>
               <span className="text-xs text-slate-400">{l.createdAt.toISOString().slice(0, 16).replace('T', ' ')}</span>
@@ -93,7 +97,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                   <input type="hidden" name="id" value={l.id} />
                   <input type="hidden" name="status" value={s} />
                   <input type="hidden" name="key" value={key} />
-                  <button className={`rounded-full border px-3 py-1 text-xs font-semibold ${l.status === s ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 text-slate-600 hover:border-slate-500'}`}>{s}</button>
+                  {s === 'sold' && <select name="confirmedPriceUSD" aria-label="Agreed booking price" className="mr-2 border p-1 text-xs"><option value="500">Agreed $500</option><option value="750">Agreed $750</option></select>}
+                  <button className={`rounded-full border px-3 py-1 text-xs font-semibold ${l.status === s ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 text-slate-600 hover:border-slate-500'}`}>{s === 'sold' ? 'Confirm booking' : s}</button>
                 </form>
               ))}
             </div>
