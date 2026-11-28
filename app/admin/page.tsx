@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import prisma, { type LeadRecord } from '@/lib/prisma';
-import { ADMIN_KEY } from '@/lib/config';
+import { ADMIN_KEY, isAdminKey } from '@/lib/admin';
 import { revalidatePath } from 'next/cache';
 
 export const metadata: Metadata = { title: 'Leads Admin', robots: { index: false, follow: false } };
@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 async function setStatus(formData: FormData) {
   'use server';
-  if (!ADMIN_KEY || String(formData.get('key')) !== ADMIN_KEY) return;
+  if (!isAdminKey(formData.get('key'))) return;
   await prisma.lead.update({ where: { id: String(formData.get('id')) }, data: { status: String(formData.get('status')) } });
   revalidatePath('/admin');
 }
@@ -43,7 +43,7 @@ function BriefDetails({ details }: { details: string | null }) {
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ key?: string }> }) {
   const { key } = await searchParams;
-  if (!ADMIN_KEY || key !== ADMIN_KEY) {
+  if (!isAdminKey(key)) {
     return <p className="p-16 text-center text-slate-500">Not authorized. Append ?key=YOUR_ADMIN_KEY</p>;
   }
   let leads: LeadRecord[] = [];

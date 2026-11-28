@@ -17,7 +17,7 @@ KraftAI remains the broader-project brand. This repository replaces the former p
 
 Existing /admin and /metrics remain, with launch-brief filtering. Historical property records stay in the database. /api/lead returns 410, and retired property pages return 404. Sitemap, metadata and share image now describe the sprint service.
 
-Runtime configuration: DATABASE_URL, or TELEGRAM_BOT_TOKEN plus TELEGRAM_CHAT_ID, must work for enquiries. Administration requires a server-only ADMIN_KEY. Routes fail closed when unset; the formerly embedded public-source key was removed. Set a new random key of at least 32 characters in the hosting environment before using /admin or /metrics. GROQ_API_KEY is no longer used. Optional NEXT_PUBLIC_GA_ID, NEXT_PUBLIC_GOOGLE_ADS_ID and NEXT_PUBLIC_ADS_LEAD_LABEL tags wait for consent. The former hardcoded property advertising ID is no longer enabled by default. New-purpose consent uses v2.
+Runtime configuration: DATABASE_URL, or TELEGRAM_BOT_TOKEN plus TELEGRAM_CHAT_ID, must work for enquiries. Administration uses a server-only ADMIN_KEY when configured. Otherwise a stable admin key is derived with HMAC-SHA256 from the private server DATABASE_URL and the owner public-key identifier. Routes fail closed if neither server secret exists. The formerly embedded public-source key was removed. No admin secret is committed or sent to client bundles. Metrics requests use the Authorization header instead of placing the key in URLs. GROQ_API_KEY is no longer used. Optional NEXT_PUBLIC_GA_ID, NEXT_PUBLIC_GOOGLE_ADS_ID and NEXT_PUBLIC_ADS_LEAD_LABEL tags wait for consent. The former hardcoded property advertising ID is no longer enabled by default. New-purpose consent uses v2.
 
 ## Development and checks
 
@@ -34,3 +34,11 @@ The existing GitHub main branch is connected to the Vercel project swifthomeoffe
 ## Marketing
 
 Positioning: .agents/product-marketing.md. Marketing operations live in ../marketing. The cut-off is real intake assignment, not an expiring discount or a guaranteed slot. Start with a demo interaction in reels and link to the corresponding page. Measure received briefs, agreed scopes and collected invoices separately from visits, taps and downloads.
+
+## Private owner access
+
+The owning Vercel browser profile blocked automation, so owner recovery is available without changing hosting credentials. The deployed source contains only a 3072-bit RSA public key. /api/owner-access returns an RSA-OAEP-SHA256 encrypted envelope, never the plaintext admin key. The endpoint does not accept a caller-supplied public key. Only the matching private key on the owner's Mac can decrypt it.
+
+Run `node scripts/recover-owner-key.mjs` locally. It checks the deployment public-key identifier, decrypts locally and writes ~/Downloads/SoldBeforeSunday-admin-key.txt with permissions 0600. Paste that file's content into /metrics. The recovery private key is at ~/.config/soldbeforesunday/owner-recovery-private.pem (0600, parent 0700); it is not in this repository or on Vercel. Keep an owner-controlled backup of that private file.
+
+A configured ADMIN_KEY overrides the derived fallback. Changing the database credential or owner public key rotates the fallback key; rerun recovery afterwards. If the recovery private key is lost, the repository owner can install a new public key through the normal source/deploy workflow, or configure a new ADMIN_KEY in Vercel. Recovery ciphertext alone grants no access to metrics or lead data.

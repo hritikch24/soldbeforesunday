@@ -1,16 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
-import { ADMIN_KEY } from '@/lib/config';
+import { ADMIN_KEY, isAdminKey } from '@/lib/admin';
 
 function isAuthorized(request: NextRequest): boolean {
   if (!ADMIN_KEY) return false;
   const authHeader = request.headers.get('authorization');
   if (authHeader) {
     const [scheme, token] = authHeader.split(' ');
-    if (scheme === 'Bearer' && token === ADMIN_KEY) return true;
+    if (scheme === 'Bearer' && isAdminKey(token)) return true;
   }
   const { searchParams } = new URL(request.url);
-  return searchParams.get('key') === ADMIN_KEY;
+  return isAdminKey(searchParams.get('key'));
 }
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {

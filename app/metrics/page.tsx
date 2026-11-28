@@ -154,8 +154,9 @@ export default function MetricsPage() {
     setLoading(true); setError('');
     try {
       const param = p.endsWith('h') ? `hours=${p.slice(0, -1)}` : `days=${p.slice(0, -1)}`;
-      const res = await fetch(`/api/metrics?${param}&key=${encodeURIComponent(key)}`);
+      const res = await fetch(`/api/metrics?${param}`, { headers: { Authorization: `Bearer ${key}` }, cache: 'no-store' });
       if (res.status === 401) { setError('Invalid key'); setAuthed(false); sessionStorage.removeItem('_metrics_key'); return; }
+      if (res.status === 503) { const body = await res.json(); setError(body.error || 'Metrics access is not configured.'); setAuthed(false); return; }
       if (!res.ok) throw new Error('fetch failed');
       setData(await res.json());
       setAuthed(true);
@@ -186,7 +187,8 @@ export default function MetricsPage() {
         <form onSubmit={(e) => { e.preventDefault(); if (apiKey.trim()) load(apiKey.trim(), period); }} className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-8 shadow-xl">
           <h1 className="text-center text-2xl font-extrabold text-slate-900">Metrics</h1>
           <p className="mt-1 text-center text-sm text-slate-400">Enter your admin key</p>
-          <input type="password" autoFocus value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder="Admin key" className="mt-6 w-full rounded-xl border border-slate-300 p-3 text-sm" />
+          <label className="sr-only" htmlFor="metrics-key">Admin key</label>
+          <input id="metrics-key" type="password" autoComplete="current-password" autoFocus value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder="Admin key" className="mt-6 w-full rounded-xl border border-slate-300 p-3 text-sm" />
           {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
           <button className="mt-4 w-full rounded-xl bg-slate-900 py-3 font-bold text-white">{loading ? 'Checking…' : 'View metrics'}</button>
         </form>
