@@ -1,6 +1,6 @@
 # Product Marketing Context
 
-**Document version:** v2
+**Document version:** v3
 **Last updated:** 2026-11-28
 
 ## Product and positioning
@@ -25,6 +25,7 @@ Try a demo → send a qualified brief → scope agreed → invoice paid → deli
 AI can generate pages: the offer covers the business brief, design decisions, a working enquiry integration, testing, launch and handover. Novelty is not guaranteed. No verified buyer conversations or conversion rate exist for this new offer yet.
 
 ## Changelog
+- v3 (2026-11-28): Owner set capacity at 10 confirmed projects per weekly intake and requested active promotion. Separate live weekly capacity from founding-price availability; no evidence supports “3 of 10 left” or “filling fast.” Refined the hero into a real demo preview and made form, email and WhatsApp prominent.
 - v1 (2026-11-28): Owner authorized replacing the .com property site, keeping KraftAI for general projects, and positioning Sunday urgency around a real weekly intake.
 
 - v2 (2026-11-28): Owner requested $500 founding offer, three actual booking slots and five demo directions; scope expanded to homepage or landing page. Standard rate remains $750.

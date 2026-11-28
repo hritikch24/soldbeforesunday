@@ -20,9 +20,9 @@ export default function OGImage() {
         }}
       >
         <div style={{ fontSize: 34, color: '#8774b5', letterSpacing: 6, textTransform: 'uppercase' }}>Sold Before Sunday</div>
-        <div style={{ fontSize: 84, fontWeight: 700, marginTop: 24, lineHeight: 1.05 }}>Your idea.</div>
-        <div style={{ fontSize: 84, fontWeight: 700, color: '#8774b5', lineHeight: 1.05 }}>Live by next Sunday.</div>
-        <div style={{ fontSize: 30, marginTop: 36, color: '#64636b' }}>Five design directions. One custom page.</div>
+        <div style={{ fontSize: 84, fontWeight: 700, marginTop: 24, lineHeight: 1.05 }}>Your business idea.</div>
+        <div style={{ fontSize: 84, fontWeight: 700, color: '#8774b5', lineHeight: 1.05 }}>Beautifully online.</div>
+        <div style={{ fontSize: 30, marginTop: 36, color: '#64636b' }}>Custom homepages & landing pages · Five live demos</div>
       </div>
     ),
     size

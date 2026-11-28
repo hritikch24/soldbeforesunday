@@ -14,7 +14,7 @@ function briefInfo(lead: LeadRow): { pageType?: string; direction?: string } {
   try { return JSON.parse(lead.details || '{}'); } catch { return {}; }
 }
 interface Metrics {
-  offer?: { remainingSlots: number | null; priceUSD: number | null };
+  offer?: { remainingSlots: number | null; priceUSD: number | null; weeklyRemainingSlots: number | null };
   period: { hours: number; since: string };
   traffic: { totalViews: number; uniqueSessions: number; topPages: Row[]; topReferrers: Row[]; devices: Row[]; browsers: Row[]; countries: Row[]; ips: Row[]; utmSources: Row[]; series: Point[] };
   leads: { total: number; byStatus: Row[]; byCountry: Row[]; byCity: Row[]; byReason: Row[]; series: Point[]; recent: LeadRow[] };
@@ -300,7 +300,7 @@ export default function MetricsPage() {
             })()}
 
             <h2 className="mt-10 text-xl font-extrabold text-slate-900">Recent leads ({data.leads.recent.length})</h2>
-            <p className="mt-3 text-sm text-slate-600">Founding-client availability: {data.offer?.remainingSlots ?? 'Unknown'} of 3. Mark sold to confirm an actual booking; each confirmed $500 project permanently uses one place.</p>
+            <p className="mt-3 text-sm text-slate-600">Founding-client availability: {data.offer?.remainingSlots ?? 'Unknown'} of 3. Weekly availability: {data.offer?.weeklyRemainingSlots ?? 'Unknown'} of 10. Mark sold to confirm an actual booking; each confirmed $500 project permanently uses one founding place.</p>
             <div className="mt-3 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
               <table className="w-full text-sm">
                 <thead>

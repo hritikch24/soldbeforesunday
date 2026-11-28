@@ -28,3 +28,14 @@ test('only supported page types and demo directions enter a brief', () => {
   assert.ok(validateBrief({ ...base, pageType: 'app' }).error);
   assert.equal(validateBrief({ ...base, foundingBooking: { priceUSD: 500 } }).data.foundingBooking, undefined);
 });
+test('weekly capacity is independent of the founding offer and cannot overbook', () => {
+  assert.equal(offerForCount(0, 0).weeklyRemainingSlots, 10);
+  assert.equal(offerForCount(3, 7).weeklyRemainingSlots, 3);
+  assert.equal(offerForCount(0, 10).weeklyRemainingSlots, 0);
+  assert.throws(() => confirmBooking({}, 0, 500, new Date(), 10, '2026-11-29'), /weekly intake is full/);
+  const booked = confirmBooking({}, 0, 500, new Date('2026-11-28T10:00:00Z'), 9, '2026-11-29');
+  assert.equal(booked.confirmedBooking.intakeId, '2026-11-29');
+  assert.equal(confirmBooking(booked, 1, 500, new Date(), 10, '2026-11-29'), booked);
+  assert.equal(offerForCount(3, 0).remainingSlots, 0);
+  assert.equal(offerForCount(3, 0).weeklyRemainingSlots, 10);
+});

@@ -7,10 +7,10 @@ import { SITE_NAME, SITE_URL, CONTACT_EMAIL, GSC_VERIFICATION } from '@/lib/conf
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#f5f5f2' };
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: 'Your idea. Live by next Sunday. | Sold Before Sunday', template: '%s | Sold Before Sunday' },
+  title: { default: 'Custom homepages & landing pages | Sold Before Sunday', template: '%s | Sold Before Sunday' },
   description: 'Explore five live design demos. One custom homepage or landing page, a working enquiry flow and your source code. $500 for the first three confirmed projects; standard rate $750.',
   alternates: { canonical: '/' },
-  openGraph: { type: 'website', url: SITE_URL, siteName: SITE_NAME, title: 'Your idea. Live by next Sunday.', description: 'Five design directions. One custom page. Founding offer $500 for the first three confirmed projects; then $750.', locale: 'en_US' },
+  openGraph: { type: 'website', url: SITE_URL, siteName: SITE_NAME, title: 'Your business idea. Beautifully online.', description: 'Five design directions. One custom page. Founding offer $500 for the first three confirmed projects; then $750.', locale: 'en_US' },
   twitter: { card: 'summary_large_image' },
   verification: GSC_VERIFICATION ? { google: GSC_VERIFICATION } : undefined,
   icons: { icon: '/favicon.svg' },

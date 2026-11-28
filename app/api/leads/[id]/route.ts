@@ -25,7 +25,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     await updateLeadStatus(id, status, body.confirmedPriceUSD);
     return NextResponse.json({ ok: true });
   } catch (error) {
-    const message = error instanceof Error && error.message.startsWith('Confirm the agreed') ? error.message : 'Update failed. Check the project and try again.';
-    return NextResponse.json({ error: message }, { status: message.startsWith('Confirm') ? 409 : 500 });
+    const expected = error instanceof Error && (error.message.startsWith('Confirm the agreed') || error.message.startsWith('This weekly intake'));
+    return NextResponse.json({ error: expected ? error.message : 'Update failed. Check the project and try again.' }, { status: expected ? 409 : 500 });
   }
 }

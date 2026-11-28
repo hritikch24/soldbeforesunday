@@ -5,7 +5,7 @@ KraftAI remains the broader-project brand. This repository replaces the former p
 
 ## Experience
 
-- Server-rendered sales page with a procedural Canvas sculpture, three directions, reduced-motion support and offscreen/background pauses.
+- Server-rendered sales page with a switchable preview of five actual demo pages, readable editorial typography, visible email/WhatsApp contacts and reduced-motion support. The old continuously rendered hero sculpture was replaced with a useful design preview.
 - Five original fictional demos: /demos/sora (hospitality), /demos/form (product), /demos/cedar (interiors), /demos/field (advisory), /demos/folio (creative). Their downloads are browser-local. No reservations, orders or charges occur.
 - Actual weekly Sunday 23:59 UTC intake, shared between /api/intake and /api/brief. Later briefs receive the following intake; refreshing does not reset the cut-off.
 - A brief is an enquiry. Scope, capacity, content, payment terms and delivery date must be agreed before payment. No automated checkout, revenue or customer-result claims.
@@ -48,3 +48,5 @@ A configured ADMIN_KEY overrides the derived fallback. Changing the database cre
 The first three confirmed bookings are $500, then the standard rate is $750. The counter never resets weekly. Live availability is server-rendered and refreshed through /api/intake. If database availability cannot be verified, no slot count is claimed. Choose from five existing demo directions; the deliverable is one customised homepage or landing page, not five bespoke builds.
 
 In /metrics, mark a real confirmed project sold and explicitly confirm the agreed price. /admin provides the same action. Booking writes use a PostgreSQL advisory transaction lock and permanent server-owned foundingBooking receipts in Lead.details. Concurrent confirmations cannot allocate more than three $500 bookings. Changing a status does not replenish the offer. A brief alone does not reserve capacity. No schema migration is required; existing data and private admin access are preserved.
+
+Weekly production capacity is capped at 10 confirmed bookings per Sunday intake. This is independent of the three permanent founding-price places. Both counts derive from confirmed receipts; no claim that seven places are booked or that bookings are filling fast is made without evidence. Owner status updates enforce the cap inside the same advisory-locked booking transaction. The public enquiry form remains open to discuss later availability; no enquiry is itself a booking.

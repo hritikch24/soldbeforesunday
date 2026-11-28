@@ -61,7 +61,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   return (
     <section className="mx-auto max-w-6xl px-4 py-10">
       <h1 className="text-3xl font-extrabold">Launch briefs &amp; Analytics</h1>
-      <p className="mt-4">Founding-client slots: {offer.remainingSlots ?? 'Unknown'} of 3 available. Mark sold only after confirming the booking and agreed price. A confirmed $500 booking permanently uses one place.</p>
+      <p className="mt-4">Founding-client slots: {offer.remainingSlots ?? 'Unknown'} of 3 available. Weekly places: {offer.weeklyRemainingSlots ?? 'Unknown'} of 10. Mark sold only after confirming the booking and agreed price. A confirmed $500 booking permanently uses one place.</p>
       {dbError && <p className="mt-4 rounded-lg bg-red-50 p-4 text-red-700">Database unreachable — check DATABASE_URL, then run /api/db-run.</p>}
       {stats && (
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
